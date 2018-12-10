@@ -41,23 +41,21 @@ First of all, import pyvee package and Account class
 >>> import base58
 ```
 
-Previously, we start VEE at your own server. So we could create chain as this:
+We could create chain object like this:
 
 ```python
->>> chain = pv.testnet_chain(api_wrapper=Wrapper("http://<your node ip>:9922"))
+# (TestNet)
+>>> chain = pv.testnet_chain()
 ```
 
-If you do not startup node, for quick start testing: 
+or
 
 ```python
->>> chain = pv.default_chain()  # (MainNet)
+# (MainNet)
+>>> m_wrapper = pv.create_api_wrapper('http://<full node ip>:9922')
+>>> chain = pv.Chain(chain_name='mainnet', chain_id='M', address_version=5, api_wrapper= m_wrapper)
 ``` 
 
-or 
-
-```python
->>> chain = pv.testnet_chain()  # (TestNet)
-```
 
 #### Chain related statement
 
