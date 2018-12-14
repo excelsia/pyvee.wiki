@@ -175,6 +175,8 @@ For security cosideration, the private key will not be shown in geranal account 
 '28XHDwLzKaXRLspTBuxqurrah6apEfbJGh6Nnt914u2T'
 ```
 
+The account data is only stored in memory. It would be better to backup the private key into your database.
+
 * Restore account by private key
 
 ```python
@@ -183,6 +185,8 @@ For security cosideration, the private key will not be shown in geranal account 
 ```
 
 * Send payment transaction
+
+(The default transaction fee is 0.1 VSYS, which is minimum transaction fee. fee_scale should be 100.)
 
 ```python
 >>> # For example, the address of recipient is "AU18gPQDnhG3PqmdzLjUyRTM3t8bbffGPo8"
