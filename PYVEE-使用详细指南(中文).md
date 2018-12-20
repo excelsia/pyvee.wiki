@@ -160,7 +160,7 @@ False
 	'regular': 0, 		# 常规余额
 	'available': 0,  	# 可用余额 (常规余额 - 借出的钱)
 	'effective': 0,  	# 有效余额 (常规余额 - 借出的钱 + 借入的钱)
-	'mintingAverage': 0,  # 挖矿用的计算值
+	'mintingAverage': 0,    # 竞选超级节点挖矿用的计算值
 	'height': 643936, 
 	'publicKey': '8PtidoeohqEyAyuqdBGudWfr7i1mUVrhNkQHNRfvaXvq', 
 	'address': 'AU1vwC7C6CqV2q4oZYFNTbBJYNaakMBQyZV'
@@ -184,6 +184,26 @@ False
 ```python
 >>> pk = "28XHDwLzKaXRLspTBuxqurrah6apEfbJGh6Nnt914u2T"
 >>> restore_account = Account(chain=chain, private_key=pk)
+```
+
+* 检查全节点是否正常运转
+
+为了保证发出去的交易能广播到全网，我们用```check_node()```方法来检查全节点是否运转正常，正常连通主网情况下全节点的区块高度是不断增加的。检查全节点有两种方法调用。
+
+下面这种调用方法会检查全节点的区块高度是否不断增加。这种检查方法建议放在定期任务中定时对自己的全节点进行检查。
+
+```python
+>>> # 如果节点正常，返回 True；否则返回 False。
+>>> my_account.check_node()
+True
+```
+
+另一个方法是用参考节点来对比验证自己的全节点是否正常。这样的好处不仅是检查高度，同时也会确保没有短暂的分叉发生。这种检查建议在做关键交易前进行以确保交易能广播到全网。
+
+```python
+>>> # 如果节点正常，返回 True；否则返回 False。
+>>> my_account.check_node("http://<reference node ip>:9922")
+False
 ```
 
 * 发送交易请求
@@ -236,6 +256,16 @@ Amount: 100000000
 ```shell
 >>> print("Transaction fee: {}".format(resp['fee']))
 Transaction fee: 10000000
+```
+
+* 确认交易记录已经上链
+
+根据交易ID调用 `check_tx()` 方法可以用来确认记录是否已经在链上。`confirmations`变量应该设置为**M * 超级节点数量 + 1** (M是当交易发送后为确保交易在链上可以等待的最大分钟)。因为可能有超级节点出块慢导致的短期分叉的情况，有些区块可能会被撤回。所以理论上如果填的confirmations值越大，则被误确认的交易发生概率就越小。目前全网有15个超级节点，所以我们建议`confirmations`最好大于15。例如，为了确认交易在链上您可以等待2分钟，那么confirmations值应该设为 2*15+1=31 :
+
+```python
+>>> tx_id = "dE4s1joxLqP1sSVRBB1KmEfB6a3vND2k3Uwsao12paG"
+>>> my_account.check_tx(tx_id, 31)
+True
 ```
 
 * 获取交易历史
